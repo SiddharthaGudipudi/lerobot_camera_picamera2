@@ -1,4 +1,5 @@
 import time 
+import numpy as np
 
 class FakeCamera:
     def __init__(self, fps):
@@ -14,7 +15,9 @@ class FakeCamera:
             raise RuntimeError("Camera is not connected.")
         time.sleep(1/self.fps)
         self.count += 1
-        return f"Frame {self.count}"
+        image = np.zeros((480, 640, 3), dtype=np.uint8)
+        image[:, :, 2] = 255
+        return image
     
     def disconnect(self):
         self.is_connected = False
@@ -30,6 +33,10 @@ for i in range(60):
     frame = cam.read()
 seconds = time.time() - start
 
-print("Last:", frame)
+print("Shape:", frame.shape)
+print("First pixel:", frame[0, 0])
 print("Frames per second:", 60/seconds)
 cam.disconnect()
+
+from PIL import Image
+Image.fromarray(frame).save("frame.png")
